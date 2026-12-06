@@ -15,8 +15,13 @@
  * c. Implantar > Nova implantação > App da Web. Executar como: eu.
  *    Quem pode acessar: qualquer pessoa. Copie o URL que termina em /exec
  *    e cole em appsScript, no config.js do site.
+ * d. Rode ligarAviso: cria o aviso diário por e-mail (de madrugada, entre 3h e 4h).
+ *
+ * O aviso é diário, e não a cada resposta, de propósito: um e-mail na hora do
+ * envio contaria a hora em que o aluno respondeu. Dia sem resposta nova não gera e-mail.
  */
 var TITULO = "Escuta anônima";
+var AVISO_PARA = "artur.araujo@campinas.sp.gov.br,artur.araujo@puc-campinas.edu.br";
 var FUSO = "America/Sao_Paulo";
 var CHAVE_PLANILHA = "PLANILHA_ID";
 var MAX = 2000;
@@ -94,6 +99,55 @@ function doPost(e) {
   } finally {
     trava.releaseLock();
   }
+}
+
+/* ---------------- 4. aviso diário por e-mail ---------------- */
+function ligarAviso() {
+  ScriptApp.getProjectTriggers().forEach(function (g) {
+    if (g.getHandlerFunction() === "avisoDiario") ScriptApp.deleteTrigger(g);
+  });
+  ScriptApp.newTrigger("avisoDiario").timeBased().everyDays(1).atHour(3).inTimezone(FUSO).create();
+  var aba = aba_();
+  aba.getRange(1, 10).setValue("Aviso enviado em").setFontWeight("bold");
+  Logger.log("Aviso diário ligado para " + AVISO_PARA);
+}
+function h_(t) {
+  return String(t == null ? "" : t).replace(/^'/, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+}
+function avisoDiario() {
+  var trava = LockService.getScriptLock();
+  trava.waitLock(30000);
+  try { avisoDiario_(); } finally { trava.releaseLock(); }
+}
+function avisoDiario_() {
+  var aba = aba_();
+  var n = aba.getLastRow();
+  if (n < 2) return;
+  var dados = aba.getRange(2, 1, n - 1, 10).getValues();
+  var novas = [];
+  for (var i = 0; i < dados.length; i++) if (!dados[i][9]) novas.push(i);
+  if (!novas.length) return;
+  var porTurma = {};
+  novas.forEach(function (i) { var t = dados[i][1]; (porTurma[t] = porTurma[t] || []).push(dados[i]); });
+  var hoje = Utilities.formatDate(new Date(), FUSO, "dd/MM/yyyy");
+  var url = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty(CHAVE_PLANILHA)).getUrl();
+  var html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1d1b18">' +
+    "<p><b>" + novas.length + " resposta(s) nova(s)</b> na Escuta anônima desde o último aviso. " +
+    "As respostas aparecem agrupadas por disciplina, sem data, sem hora e fora da ordem de chegada.</p>";
+  Object.keys(porTurma).sort().forEach(function (t) {
+    html += '<h3 style="margin:22px 0 6px;color:#1f3a6e">' + h_(t) + " (" + porTurma[t].length + ")</h3>";
+    porTurma[t].forEach(function (r) {
+      html += '<div style="border-left:4px solid #c9922e;padding:6px 12px;margin:10px 0;background:#fffdf7">' +
+        "<p style=\"margin:0 0 4px\">Ritmo: <b>" + (h_(r[3]) || "sem resposta") + "</b> · Entendeu o que era para fazer: <b>" + (h_(r[4]) || "sem resposta") + "</b></p>" +
+        (r[5] ? "<p style=\"margin:4px 0\"><b>Ajudou:</b> " + h_(r[5]) + "</p>" : "") +
+        (r[6] ? "<p style=\"margin:4px 0\"><b>Atrapalhou:</b> " + h_(r[6]) + "</p>" : "") +
+        (r[7] ? "<p style=\"margin:4px 0\"><b>Sugestão:</b> " + h_(r[7]) + "</p>" : "") +
+        "</div>";
+    });
+  });
+  html += '<p style="margin-top:22px"><a href="' + url + '">Planilha com todas as respostas</a></p></div>';
+  MailApp.sendEmail({ to: AVISO_PARA, subject: TITULO + " · " + novas.length + " resposta(s) nova(s) · " + hoje, htmlBody: html, name: TITULO });
+  novas.forEach(function (i) { aba.getRange(i + 2, 10).setNumberFormat("@").setValue(hoje); });
 }
 
 /* ---------------- 3. confirmação para o site ---------------- */
