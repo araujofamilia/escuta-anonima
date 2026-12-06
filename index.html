@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Escuta anônima · disciplinas do Prof. Artur Araujo</title>
+<style>
+:root{
+  --papel:#efe8d8; --tinta:#1d1b18; --cinza:#6b665d; --linha:#d6c9ac;
+  --azul:#1f3a6e; --vermelho:#b3121a; --verde:#2e7d4f; --ouro:#c9922e;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papel);color:var(--tinta);font-family:var(--serif);font-size:18px;line-height:1.6;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 80px}
+.masthead{text-align:center;border-bottom:4px double var(--tinta);padding:28px 0 12px;margin-bottom:22px}
+.kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:2.2px;font-size:12px;color:var(--cinza)}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,9vw,72px);line-height:1;margin:10px 0 6px;letter-spacing:-1px}
+.sub{font-style:italic;font-size:20px}
+.box{background:#fffdf7;border:1px solid var(--linha);border-radius:4px;padding:18px 22px;margin-bottom:22px}
+.box p{margin:0 0 10px}.box p:last-child{margin:0}
+.box ul{margin:6px 0 0;padding-left:22px;font-family:var(--sans);font-size:15.5px}
+.box li{margin-bottom:6px}
+.q{background:#fffdf7;border:1px solid var(--linha);border-top:5px solid var(--azul);border-radius:4px;padding:18px 22px 20px;margin:0 0 20px}
+.q h2{font-size:21px;line-height:1.3;margin:0 0 12px}
+.num{font-family:var(--sans);font-size:12.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--azul);display:block;margin-bottom:6px}
+.opcoes{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--sans);font-size:16px}
+.opcoes label{border:2px solid var(--tinta);border-radius:999px;padding:7px 16px;cursor:pointer;background:#fff;user-select:none}
+.opcoes input{position:absolute;opacity:0;pointer-events:none}
+.opcoes input:checked+span{font-weight:800}
+.opcoes label:has(input:checked){background:var(--tinta);color:#f6f1e7}
+.opcoes label:has(input:focus-visible){outline:3px solid var(--ouro);outline-offset:2px}
+textarea{width:100%;min-height:120px;padding:12px 14px;border:2px solid var(--tinta);border-radius:4px;background:#fff;font-family:var(--sans);font-size:16px;line-height:1.5;resize:vertical}
+textarea:focus,select:focus{outline:3px solid var(--ouro);outline-offset:1px}
+.limpar{font-family:var(--sans);font-size:13px;background:none;border:0;color:var(--cinza);text-decoration:underline;cursor:pointer;padding:0;margin-top:8px}
+select{width:100%;padding:12px;border:2px solid var(--tinta);border-radius:4px;background:#fff;font-family:var(--sans);font-size:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:800;font-size:17px;border:2px solid var(--tinta);background:var(--tinta);color:#f6f1e7;padding:12px 22px;border-radius:4px;cursor:pointer;box-shadow:3px 3px 0 var(--ouro)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.sec{background:transparent;color:var(--tinta);box-shadow:3px 3px 0 var(--linha)}
+.erro{color:var(--vermelho);font-family:var(--sans);font-size:15px;margin-top:10px;min-height:1em}
+.ok{border:2px solid var(--verde);background:#f3fbf5;padding:20px 22px;border-radius:4px;font-family:var(--sans)}
+.ok h2{font-family:var(--serif);margin:0 0 8px;color:var(--verde)}
+.rodape{font-family:var(--sans);font-size:13px;color:var(--cinza);text-align:center;margin-top:30px}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="kicker">PUC-Campinas · Prof. Artur Araujo</div>
+    <h1>Escuta anônima</h1>
+    <div class="sub" id="nomeTurma">&nbsp;</div>
+  </header>
+
+  <section class="box">
+    <p>Este espaço é para você dizer, sem se identificar, o que está ajudando, o que está atrapalhando e o que o professor pode mudar na disciplina <b>enquanto o semestre ainda está andando</b>. Só o professor lê as respostas; a turma não vê o que você escreveu.</p>
+    <ul>
+      <li>Não há nome, e-mail nem login. A página não guarda nada no seu aparelho.</li>
+      <li>Do envio fica só o dia, sem a hora, e a ordem das respostas é embaralhada.</li>
+      <li>Para não ser reconhecido pelo que escreve, evite detalhes muito particulares (o seu nome, o de colegas, um trabalho só seu).</li>
+      <li>Nenhuma pergunta é obrigatória. A página fica aberta o semestre todo: volte quando quiser.</li>
+    </ul>
+  </section>
+
+  <form id="form" novalidate>
+    <div class="q oculto" id="escolha">
+      <span class="num">Disciplina</span>
+      <h2>De qual disciplina você está falando?</h2>
+      <select id="turmaSel"><option value="">Escolha a disciplina</option></select>
+    </div>
+
+    <div class="q">
+      <span class="num">1</span>
+      <h2>O ritmo das últimas aulas está...</h2>
+      <div class="opcoes" role="radiogroup">
+        <label><input type="radio" name="ritmo" value="devagar"><span>devagar</span></label>
+        <label><input type="radio" name="ritmo" value="no ponto"><span>no ponto</span></label>
+        <label><input type="radio" name="ritmo" value="rápido demais"><span>rápido demais</span></label>
+      </div>
+      <button type="button" class="limpar" data-limpa="ritmo">desmarcar</button>
+    </div>
+
+    <div class="q">
+      <span class="num">2</span>
+      <h2>Nas últimas aulas, você entendeu o que era para fazer?</h2>
+      <div class="opcoes" role="radiogroup">
+        <label><input type="radio" name="clareza" value="sim"><span>sim</span></label>
+        <label><input type="radio" name="clareza" value="em parte"><span>em parte</span></label>
+        <label><input type="radio" name="clareza" value="não"><span>não</span></label>
+      </div>
+      <button type="button" class="limpar" data-limpa="clareza">desmarcar</button>
+    </div>
+
+    <div class="q">
+      <span class="num">3</span>
+      <h2>O que mais ajudou você a aprender nas últimas aulas? Dê um exemplo.</h2>
+      <textarea id="ajudou" maxlength="2000"></textarea>
+    </div>
+
+    <div class="q">
+      <span class="num">4</span>
+      <h2>O que atrapalhou ou ficou confuso? Dê um exemplo.</h2>
+      <textarea id="atrapalhou" maxlength="2000"></textarea>
+    </div>
+
+    <div class="q">
+      <span class="num">5</span>
+      <h2>O que você sugere que o professor mude já na próxima aula para você aprender melhor?</h2>
+      <textarea id="sugestao" maxlength="2000"></textarea>
+    </div>
+
+    <button type="submit" class="btn" id="enviar">Enviar anonimamente</button>
+    <div class="erro" id="erro" role="alert"></div>
+  </form>
+
+  <section class="ok oculto" id="pronto" aria-live="polite">
+    <h2>Recebido. Obrigado por escrever.</h2>
+    <p>O professor lê as respostas da turma em conjunto, sem saber quem escreveu o quê.</p>
+    <button type="button" class="btn sec" id="outra">Escrever outra resposta</button>
+  </section>
+
+  <p class="rodape">Escuta anônima · <span id="versao"></span></p>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.ESCUTA_CONFIG || {turmas:{}};
+  var $ = function(id){ return document.getElementById(id); };
+  $("versao").textContent = C.versao || "";
+  var turma = new URLSearchParams(location.search).get("t") || "";
+  if (C.turmas[turma]) {
+    $("nomeTurma").textContent = C.turmas[turma];
+  } else {
+    turma = "";
+    $("nomeTurma").textContent = "Disciplinas de 2027";
+    $("escolha").classList.remove("oculto");
+    Object.keys(C.turmas).forEach(function(k){
+      var o = document.createElement("option"); o.value = k; o.textContent = C.turmas[k]; $("turmaSel").appendChild(o);
+    });
+  }
+  document.querySelectorAll(".limpar").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll('input[name="' + b.dataset.limpa + '"]').forEach(function(i){ i.checked = false; });
+    });
+  });
+  var pendente = null;
+  function marcado(nome){ var i = document.querySelector('input[name="' + nome + '"]:checked'); return i ? i.value : ""; }
+  function codigo(){
+    var a = new Uint8Array(16); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function(x){ return (x % 36).toString(36); }).join("");
+  }
+  function conferir(cod, tentativa){
+    return new Promise(function(ok){
+      var cb = "esc" + Math.floor(Math.random() * 1e9), s = document.createElement("script"), fim = false;
+      window[cb] = function(r){ fim = true; ok(!!(r && r.recebido)); limpa(); };
+      function limpa(){ try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); }
+      s.onerror = function(){ if (!fim) { fim = true; ok(false); limpa(); } };
+      s.src = C.appsScript + "?conferir=" + encodeURIComponent(cod) + "&callback=" + cb + "&n=" + tentativa;
+      document.body.appendChild(s);
+      setTimeout(function(){ if (!fim) { fim = true; ok(false); limpa(); } }, 9000);
+    });
+  }
+  $("form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    $("erro").textContent = "";
+    var t = turma || $("turmaSel").value;
+    if (!t) { $("erro").textContent = "Escolha a disciplina antes de enviar."; return; }
+    var d = {
+      turma: t, ritmo: marcado("ritmo"), clareza: marcado("clareza"),
+      ajudou: $("ajudou").value.trim(), atrapalhou: $("atrapalhou").value.trim(), sugestao: $("sugestao").value.trim()
+    };
+    var chave = JSON.stringify(d);
+    if (!pendente || pendente.chave !== chave) pendente = { chave: chave, codigo: codigo() };
+    d.codigo = pendente.codigo;
+    if (!d.ritmo && !d.clareza && !d.ajudou && !d.atrapalhou && !d.sugestao) {
+      $("erro").textContent = "Responda pelo menos uma pergunta."; return;
+    }
+    if (!C.appsScript) { $("erro").textContent = "A página ainda não está ligada ao servidor. Avise o professor."; return; }
+    $("enviar").disabled = true; $("enviar").textContent = "Enviando...";
+    fetch(C.appsScript, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) })
+      .catch(function(){})
+      .then(function(){
+        var n = 0;
+        function tenta(){
+          n++;
+          return conferir(d.codigo, n).then(function(rec){
+            if (rec) return true;
+            if (n >= 4) return false;
+            return new Promise(function(r){ setTimeout(r, 1500 * n); }).then(tenta);
+          });
+        }
+        return tenta();
+      })
+      .then(function(rec){
+        $("enviar").disabled = false; $("enviar").textContent = "Enviar anonimamente";
+        if (rec) {
+          pendente = null;
+          $("form").reset(); $("form").classList.add("oculto"); $("pronto").classList.remove("oculto");
+          window.scrollTo(0, 0);
+        } else {
+          $("erro").textContent = "Não consegui confirmar o recebimento. Confira a conexão e tente de novo; se a resposta já tiver chegado, ela não entra duas vezes.";
+        }
+      });
+  });
+  $("outra").addEventListener("click", function(){
+    $("pronto").classList.add("oculto"); $("form").classList.remove("oculto");
+  });
+})();
+</script>
+</body>
+</html>
