@@ -8,7 +8,6 @@ window.ESCUTA_CONFIG = {
     "apuracao": "Apuração Jornalística",
     "assessoria": "Jornalismo e Assessoria de Imprensa",
     "estagio": "Estágio I",
-    "midias-t0101": "Mídias, Narrativas e Imagética · turma T0101 (19h20)",
-    "midias-t0102": "Mídias, Narrativas e Imagética · turma T0102 (21h05)"
+    "midias": "Mídias, Narrativas e Imagética · T0101 e T0102"
   }
 };
